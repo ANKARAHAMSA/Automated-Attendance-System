@@ -1,29 +1,35 @@
 # Python
 __pycache__/
 *.pyc
+venv/
+.venv/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 
-# Database
+# The built web app is committed so running the app needs only Python
+!src/attendance/static/
+
+# Private: attendance data, face images, secrets
+data/
+demo-data/
+.env
 *.db
-
-# Generated folders
+datasets/
 captured_images/
 reports/
 
-# macOS
-.DS_Store
-
-# Virtual Environment
-venv/
-.env
-
-# VS Code
-.vscode/
-
-# PyCharm
-.idea/
-
-# Logs
-*.log
-
-# YOLO MODELS
+# Trained YOLO models
 *.pt
+*.onnx
+
+# Frontend
+node_modules/
+*.tsbuildinfo
+
+# Editors, OS, logs
+.vscode/
+.idea/
+.DS_Store
+*.log
