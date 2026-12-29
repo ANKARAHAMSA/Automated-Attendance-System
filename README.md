@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/ANKARAHAMSA/Automated-Attendance-System/releases/latest"><img src="https://img.shields.io/github/v/release/ANKARAHAMSA/Automated-Attendance-System?label=latest&color=1e7f5c&labelColor=17352d" alt="Latest version"></a>
+  <a href="https://github.com/ANKARAHAMSA/Automated-Attendance-System/releases/latest"><img src="https://img.shields.io/badge/latest%20version-2.0.0-1e7f5c?labelColor=17352d" alt="Latest version: 2.0.0"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-1e7f5c?labelColor=17352d" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/data-stays%20on%20your%20computer-1e7f5c?labelColor=17352d" alt="Data stays on your computer">
 </p>
