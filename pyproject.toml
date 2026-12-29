@@ -1,0 +1,49 @@
+[project]
+name = "attendance"
+version = "2.0.0"
+description = "Face-recognition attendance with a liveness check, ID badges, a door kiosk and reports"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Shahin Hamza T" }]
+dependencies = [
+    "argon2-cffi>=25.1",
+    "fastapi>=0.120",
+    "httpx>=0.28",
+    "numpy>=2.0",
+    "opencv-python>=4.10",
+    "openpyxl>=3.1",
+    "pydantic-settings>=2.6",
+    "segno>=1.6",
+    "sqlalchemy>=2.0.36",
+    "uvicorn[standard]>=0.34",
+]
+
+[project.optional-dependencies]
+# Only needed to check ID cards or lanyards with your own trained YOLO model.
+idcard = ["ultralytics>=8.3"]
+
+[project.scripts]
+attendance = "attendance.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/attendance"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

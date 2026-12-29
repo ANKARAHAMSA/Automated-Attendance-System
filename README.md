@@ -1,52 +1,129 @@
-# Automated-Attendance-System
-Developed an AI-powered Automated Attendance System using facial recognition (OpenCV, LBPH) and ID card detection (YOLO) for secure, real-time attendance tracking. Prevents proxy attendance, adapts to lighting conditions, and enhances security. Ideal for schools, offices, factories, and hospitals to ensure accurate and efficient attendance logging.
+# Automated Attendance System
 
-This project introduces an AI-driven attendance system that leverages facial recognition and ID card verification to ensure secure, accurate, and real-time attendance tracking. Using OpenCV, LBPH for face recognition, and YOLO for ID card detection, the system prevents proxy attendance and enhances workplace security.
+Attendance by face, for schools, offices and workshops. A screen at the door recognises people, checks
+that a real person is standing there, checks their ID if you want it to, and marks the register.
+Everything runs on your own computer, in the browser.
 
-The system captures and trains facial data, linking each face with an ID for verification before marking attendance. It adapts to different lighting conditions and works efficiently in schools, offices, and industrial settings.
+![Today's roll](docs/today.png)
 
-How It Works
+## Start
 
-1. Face Enrollment: Users register by capturing facial images and linking them with their identity.
+You need [uv](https://docs.astral.sh/uv/) and a webcam. Node.js is not needed.
 
+```bash
+uv run attendance
+```
 
-2. Real-Time Detection: The camera detects a person’s face and matches it with stored data.
+Your browser opens at http://localhost:8000. Create the administrator account, add people, and enrol
+each face, which takes about ten seconds. Then choose **Open door screen**. The first enrolment downloads
+two face models (39 MB) and checks them against their published hashes. After that it works offline.
 
+To look around first with made-up people and three months of attendance:
 
-3. ID Card Verification: The system cross-checks the ID card with the recognized face to prevent fraud.
+```bash
+uv run attendance demo
+```
 
+## What it does
 
-4. Attendance Logging: Upon successful verification, attendance is marked automatically in the database.
+**At the door**
 
+- Recognises enrolled people with OpenCV's YuNet and SFace neural networks.
+- Asks each person to turn their head left or right, chosen at random, so a printed photo fails.
+- Optionally checks an ID: a printed QR badge that must belong to the same face, or an ID card or lanyard
+  found by your own YOLO model.
+- First time seen is arrival, last time seen is departure. Late arrivals are marked after a grace period.
+- Speaks its instructions, and locks the browser so nobody can wander into the office pages.
 
+**In the office**
 
-Advantages
+- **Today**: who is in, late, missing or excused, updated live.
+- **Register**: the whole month at a glance. Click any day to correct it or add excused leave.
+- **People**: guided enrolment, CSV import, printable badges, and each person's last 12 weeks.
+- **Reports**: daily totals, arrival times and attendance rates by date and department, exported to Excel
+  or CSV.
+- **Alerts**: strangers, failed live checks, missing ID and borrowed badges, with a picture.
+- **Settings**: working hours, working days, closed days, strictness and how long to keep door pictures.
+- Light and dark themes, and it works on phones.
 
-Prevents Proxy Attendance: Ensures only authorized individuals are marked present.
+![The month register](docs/register.png)
 
-Fast & Accurate: Works in real-time with high recognition accuracy.
+![Reports in the dark theme](docs/reports.png)
 
-Adaptability: Functions effectively in various lighting and background conditions.
+## Telegram alerts
 
-Security Enhancement: Integrates face and ID verification for double authentication.
+Copy `.env.example` to `.env`, add your bot token and chat ID, and restart. Choose which messages to send
+in Settings. Keep `.env` private; git ignores it.
 
+## Checking ID cards with YOLO
 
-Technologies Used
+Put your trained model at `best.pt`, or set `ATTENDANCE_ID_MODEL` in `.env`, then install the extra (a
+large download, because it includes PyTorch):
 
-OpenCV & LBPH: Facial recognition and feature extraction.
+```bash
+uv sync --extra idcard
+```
 
-YOLO: ID card detection and validation.
+Turn on **Face and ID card** in Settings. Any object your model detects counts as an ID. It does not check
+whose ID it is. Printed badges do.
 
-Flask & SQL: Backend processing and attendance storage.
+## Coming from version 1
 
+This brings over the people and dates in `face-reco.db`. The old file is only read, never changed.
 
-Future Enhancements
+```bash
+uv run attendance import-legacy face-reco.db
+```
 
-Cloud-based Attendance Records: For remote access and real-time monitoring.
+Version 1 saved faces as small grey crops that the new models can't use, so enrol each person again.
 
-Mobile App Integration: Allowing users to check attendance via smartphone.
+## Using it from other devices
 
-Voice & Alert System: Notifications for unauthorized attempts.
+Browsers only allow a camera on `localhost` or over HTTPS, so a door tablet needs a certificate:
 
+```bash
+uv run attendance --host 0.0.0.0 --ssl-certfile cert.pem --ssl-keyfile key.pem
+```
 
-This AI-powered attendance system ensures efficient workforce management while enhancing security and automation in various industries.
+[mkcert](https://github.com/FiloSottile/mkcert) makes certificates for a local network.
+
+If you forget the password:
+
+```bash
+uv run attendance reset-password
+```
+
+## Privacy and limits
+
+- Face pictures and attendance stay in the `data` folder. Back it up, and protect it: it holds biometric
+  data, and many countries require people's consent to collect it.
+- Deleting a person erases their history and face pictures. Door pictures are deleted after 30 days
+  unless you change that.
+- The head turn stops printed photos. It does not stop a video played on a screen, or several photos
+  swapped quickly. Turn on badges where that matters.
+- Good light on faces matters more than a good camera.
+
+## Development
+
+| Part | Built with |
+| --- | --- |
+| Server | Python 3.11+, FastAPI, SQLAlchemy, SQLite |
+| Vision | OpenCV YuNet and SFace, optional Ultralytics YOLO |
+| Web app | React 19, TypeScript, Vite |
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run ruff check
+```
+
+The web app is in `frontend`. Its build is committed to `src/attendance/static`, so rebuild it after a
+change:
+
+```bash
+cd frontend && npm install && npm run build
+```
+
+For live reloading, run `uv run attendance --no-browser` and `npm run dev` side by side.
